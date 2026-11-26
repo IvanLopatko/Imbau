@@ -8,8 +8,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><!-- піктограма сайту: знак із шапки; замінити на офіційний файл логотипа -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Onest:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/tokens.css?v=38">
-<link rel="stylesheet" href="assets/css/styles.css?v=38">
+<link rel="stylesheet" href="assets/css/tokens.css?v=39">
+<link rel="stylesheet" href="assets/css/styles.css?v=39">
 </head>
 <body data-page="sitemap">
 <div id="site-header"></div>
@@ -34,7 +34,13 @@
       <tr><td><a class="link" href="checkout.html">Оформлення</a></td><td>checkout/checkout.twig</td><td>Місто першим → способи отримання залежать від міста і складу кошика; валідація телефону; оплата залежить від способу</td><td>Запуск</td></tr>
       <tr><td><a class="link" href="success.html">Успіх</a> · <a class="link" href="success.html?fail=1">помилка оплати</a></td><td>common/success.twig</td><td>Номер, наступний крок, месенджери, подія purchase</td><td>Запуск</td></tr>
       <tr><td><a class="link" href="tracking.html?o=IMB-100001">Статус замовлення</a></td><td>новий шаблон</td><td>Таймлайн, ТТН, без входу</td><td>Запуск</td></tr>
-      <tr><td><a class="link" href="account.html">Вхід і кабінет</a></td><td>account/*.twig</td><td>Вхід за телефоном + код (демо: будь-які 4 цифри), «Повторити замовлення»</td><td>Запуск</td></tr>
+      <tr><td><a class="link" href="account.html">Вхід і реєстрація</a> · <a class="link" href="account.html?step=who">екран «Хто ви?»</a></td><td>account/login.twig</td><td>Телефон + код без пароля (демо: будь-які 4 цифри). Новий клієнт після коду вказує ім’я й обирає «Хто ви»: Для себе, Майстер, Юр. особа, Магазин. Поруч: що дає реєстрація, −3 %</td><td>Запуск</td></tr>
+      <tr><td><a class="link" href="account.html">Кабінет: огляд</a></td><td>account/account.twig</td><td>Активне замовлення зі шкалою, три плитки за сегментом, останні покупки, «Можливості для вас». Меню залежить від сегмента. Угорі смужка «Лише в прототипі»: сегмент, стан сторінки (порожньо, завантаження, помилка)</td><td>Запуск</td></tr>
+      <tr><td><a class="link" href="account.html?tab=orders">Мої замовлення</a> · <a class="link" href="account.html?tab=order&amp;o=IMB-104512">картка замовлення</a></td><td>account/order_list.twig, order_info.twig</td><td>Фільтри, пошук, період; покупка на касі як «Чек №…». У картці: шкала з часом, дії (лише поки можливі), склад, документи</td><td>Запуск</td></tr>
+      <tr><td><a class="link" href="account.html?tab=requests">Мої заявки</a> · <a class="link" href="account.html?tab=returns">Повернення й обмін</a></td><td>account/request.twig, return_form.twig</td><td>Заявки з форм сайту зі статусом. Повернення: товари із замовлення, причина, спосіб, фото при браку</td><td>Запуск</td></tr>
+      <tr><td><a class="link" href="account.html?tab=card">Накопичувальна картка</a> · <a class="link" href="account.html?tab=lists">Списки й обране</a> · <a class="link" href="account.html?tab=tints">Мої відтінки</a></td><td>account/card.twig, wishlist.twig, tints.twig</td><td>Картка зі штрих-кодом, чек, сертифікати, промокоди. Списки під об’єкти із сумою. Рецепти колерування</td><td>Запуск</td></tr>
+      <tr><td><a class="link" href="account.html?tab=addr">Адреси й отримувачі</a> · <a class="link" href="account.html?tab=reviews">Відгуки й запитання</a> · <a class="link" href="account.html?tab=profile">Профіль і сповіщення</a></td><td>account/address.twig, review.twig, edit.twig</td><td>Адреси об’єктів, відділення, отримувачі. Оцінка покупок, відповіді. Дані, «Хто ви», сповіщення, безпека</td><td>Запуск</td></tr>
+      <tr><td><a class="link" href="account.html?tab=team">Співробітники</a> · <a class="link" href="account.html?tab=company">Компанія й документи</a></td><td>account/team.twig, company.twig</td><td>Для юр. особи й магазину (перемкніть сегмент у смужці прототипу): ролі й ліміти, «Купую як», документи, менеджер</td><td>Після запуску</td></tr>
       <tr><td><a class="link" href="compare.html">Порівняння</a> · <a class="link" href="compare.html?tab=fav">Обране</a></td><td>product/compare.twig, account/wishlist.twig</td><td>«Тільки відмінності», ліміт 4, noindex</td><td>Запуск</td></tr>
       <tr><td><a class="link" href="promo.html">Акції</a></td><td>product/special.twig</td><td>—</td><td>Запуск</td></tr>
       <tr><td><a class="link" href="brand.html?b=front">FRONT</a> · <a class="link" href="brand.html?b=tigor">TIGOR</a></td><td>product/manufacturer_info.twig</td><td>Хаб власної марки: лінійки, товари, техлисти</td><td>Запуск</td></tr>
@@ -55,8 +61,8 @@
   <div class="note" style="margin-top:24px"><span>Скинути стан прототипу (кошик, обране, замовлення): <button class="link" onclick="try{localStorage.removeItem('imbau_proto_v1')}catch(e){};location.reload()">очистити</button>. Події аналітики видно в консолі браузера як <code>[dataLayer]</code>.</span></div>
 </main>
 <div id="site-footer"></div>
-<script src="assets/js/data.js?v=38"></script>
-<script src="assets/js/app.js?v=38"></script>
-<script src="assets/js/pages.js?v=38"></script>
+<script src="assets/js/data.js?v=39"></script>
+<script src="assets/js/app.js?v=39"></script>
+<script src="assets/js/pages.js?v=39"></script>
 </body>
 </html>

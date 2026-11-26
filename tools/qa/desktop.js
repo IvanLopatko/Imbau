@@ -9,13 +9,13 @@
    ========================================================= */
 (function () {
   'use strict';
-  const { audit, cover, frame, go, nav, reset, state, hit, PAGES, PAINT, sleep } = QA._m, KEY = 'imbau_proto_v1', enc = encodeURIComponent;
+  const { audit, cover, frame, go, nav, reset, state, hit, PAGES, PAINT, sleep, ALL, GUEST, USER, openPage } = QA._m, KEY = 'imbau_proto_v1', enc = encodeURIComponent;
   const SIZES = [[1024, 768, 'планшет горизонтально, 1024'], [1280, 800, 'ноутбук, 1280'], [1440, 900, 'ноутбук, 1440'], [1920, 1080, 'монітор, 1920']];
 
   async function pages(progress) {
-    const rows = []; reset({ cart: [{ id: 'acr', pack: 2, qty: 1 }, { id: 'tm12', pack: 0, qty: 2 }], cmp: ['acr', 'mat'], fav: ['sat'], orders: [{ id: 'IMB-1', date: '01.11.2026', items: [{ id: 'acr', pack: 2, qty: 1 }], total: 628, method: 'pickup', pay: 'store', status: 2, tracked: true }] });
+    const rows = [];
     for (const [vw, vh, nm] of SIZES) { const f = frame(vw, vh);
-      for (const u of PAGES) { await go(f, u); const d = f.contentDocument, w = f.contentWindow, r = audit(f, vw, vh); r.page = decodeURIComponent(u); r.w = vw; r.dev = nm; r.extra = [];
+      for (const u of ALL) { const title = await openPage(f, u); const d = f.contentDocument, w = f.contentWindow, r = audit(f, vw, vh); r.page = title; r.w = vw; r.dev = nm; r.extra = [];
         const V = el => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
         /* контейнер: по центру і не ширший за макет */
         const c = d.querySelector('main .container') || d.querySelector('main.container'); if (c) { const b = c.getBoundingClientRect(); if (Math.abs(b.left - (vw - b.right)) > 2) r.extra.push(`контейнер не по центру: зліва ${Math.round(b.left)}, справа ${Math.round(vw - b.right)}`); const cs = w.getComputedStyle(c), inner = b.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); if (inner > 1442) r.extra.push(`вміст ширший за 1440: ${Math.round(inner)}`); }
@@ -26,8 +26,9 @@
         d.querySelectorAll('.listing, .sec-tiles, .tasks, .makers, .pro-perks, .blines, .sub-tiles, .acards, .pickup, .tiles, .grid-3, .grid-4, .grid-6').forEach(g => { const it = [...g.children].filter(V); if (it.length < 4) return; const tops = it.map(x => Math.round(x.getBoundingClientRect().top)), first = tops.filter(t => t === tops[0]).length, last = tops.filter(t => t === tops[tops.length - 1]).length; if (first >= 3 && last === 1 && tops[0] !== tops[tops.length - 1]) r.extra.push(`сирота в сітці .${g.className.split(' ')[0]}: ${it.length} елементів по ${first} в ряд`); });
         /* порожні зони: блок контенту вужчий за половину контейнера на широкому екрані */
         r.cover0 = cover(f, vw, vh); r.screens = Math.round(d.documentElement.scrollHeight / vh * 10) / 10;
-        w.scrollTo(0, 700); await sleep(200); r.cover1 = cover(f, vw, vh); rows.push(r); if (progress) progress(rows.length, SIZES.length * PAGES.length); }
+        w.scrollTo(0, 700); await sleep(200); r.cover1 = cover(f, vw, vh); rows.push(r); if (progress) progress(rows.length, SIZES.length * ALL.length); }
       f.remove(); }
+    reset(GUEST);
     return rows;
   }
 
@@ -67,7 +68,7 @@
       return [lines === 2 && tot === '1 821 грн', `рядків знижки ${lines}, разом ${tot} (2 970 − 149 − 1 000); підказка: «${hint.slice(0, 60)}»`]; });
     await T('Оформлення: Укрпошта обирається, замовлення створюється', async () => { reset({ city: 'Полтава', cart: [{ id: 'tm12', pack: 0, qty: 1 }] }); await open('checkout.html'); const r = d.querySelector('input[name="method"][value="up"]'); if (!r || r.disabled) return [false, 'Укрпошта недоступна']; r.checked = true; fire(r, 'change'); await sleep(120); const addr = !!d.querySelector('#co-up'), pays = [...d.querySelectorAll('input[name="pay"]')].map(x => x.value).join(','); setv('#co-ph', '0671234567'); setv('#co-name', 'Тест');
       await nav(f, () => d.querySelector('form[data-co]').requestSubmit()); d = f.contentDocument; w = f.contentWindow; const ok = /success/.test(w.location.pathname), next = txt('.panel'); return [addr && ok && /Укрпошт/.test(next), `поле адреси відділення ${addr ? 'є' : 'немає'}; оплати: ${pays}; ${ok ? '«' + next.slice(0, 60) + '»' : 'замовлення не створилось'}`]; });
-    await T('Обмін та повернення: заявка відправляється', async () => { reset(); await open('info.html?p=return'); const fm = d.querySelector('[data-form="returnreq"]'); setv('#rt-t', 'Клей TM-12, 2 мішки'); setv('#rt-ph', '0671234567'); fm.requestSubmit(); await sleep(250); const m = d.querySelector('#modal'); return [!!m && /прийнято/.test(m.textContent), m ? '«' + txt('#modal .modal__title') + '»' : 'підтвердження немає']; });
+    await T('Обмін та повернення: заявка відправляється', async () => { reset(); await open('info.html?p=return'); const fm = d.querySelector('[data-form="returnreq"]'); setv('#rt-o', 'IMB-104233'); setv('#rt-t', 'Клей TM-12'); setv('#rt-q', '2 мішки'); setv('#rt-ph', '0671234567'); fm.requestSubmit(); await sleep(250); const m = d.querySelector('#modal'); return [!!m && /прийнято/.test(m.textContent), m ? '«' + txt('#modal .modal__title') + '»' : 'підтвердження немає']; });
     await T('Відгуки: вікно відгуку про магазин відкривається й відправляється', async () => { await open('info.html?p=reviews'); d.querySelector('[data-modal="sreview"]').click(); await sleep(250); const box = d.querySelector('.modal__box'); if (!box) return [false, 'вікно не відкрилось']; setv('#sr-n', 'Ігор'); setv('#sr-t', 'Все добре'); setv('#sr-ph', '0671234567'); d.querySelector('[data-form="sreview"]').requestSubmit(); await sleep(250); return [/Дякуємо/.test(txt('#modal .modal__title')), `відгуків на сторінці ${d.querySelectorAll('.review').length}; «${txt('#modal .modal__title')}»`]; });
     await T('Усі десять інформаційних сторінок заповнені', async () => { const empty = []; for (const k of ['about', 'return', 'warranty', 'discounts', 'price', 'reviews', 'certs', 'jobs', 'privacy', 'offer']) { await open('info.html?p=' + k); const a = d.querySelector('article.card'); if (!a || a.textContent.trim().length < 250 || /Шаблон інформаційної сторінки/.test(a.textContent)) empty.push(k); } return [!empty.length, empty.length ? 'порожні: ' + empty.join(', ') : 'усі мають текст']; });
     await T('Швидкий перегляд з картки відкривається й вміщається', async () => { await open(PAINT); d.querySelector('.js-quick').click(); await sleep(250); const box = d.querySelector('.modal__box'); if (!box) return [false, 'не відкрився']; const b = rect(box), ok = b.bottom <= vh + 1 && !!box.querySelector('.price__val') && !!box.querySelector('[data-add]'); w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(120); return [ok && !d.querySelector('#modal'), `вікно ${Math.round(b.width)}×${Math.round(b.height)} px; Esc ${d.querySelector('#modal') ? 'не закриває' : 'закриває'}`]; });
@@ -104,7 +105,7 @@
 
   QA.desktop = async function (progress) {
     const backup = localStorage.getItem(KEY); let res;
-    try { const rows = await pages(progress); const fl = await flows(); res = { rows, flows: fl, sizes: SIZES.map(s => s[0]), pages: PAGES.length }; }
+    try { const rows = await pages(progress); const fl = await flows(); res = { rows, flows: fl, sizes: SIZES.map(s => s[0]), pages: ALL.length }; }
     finally { if (backup === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, backup); }
     return res;
   };

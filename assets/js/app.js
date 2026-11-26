@@ -110,7 +110,9 @@
 
   /* ---------- Сховище ---------- */
   const KEY = 'imbau_proto_v1';
-  const DEF = { cart: [], fav: [], cmp: [], city: 'Харків', lang: 'UA', seen: [], orders: [], cookie: null, user: null, promo: null, cityOk: false, gift: null };
+  /* user — телефон покупця, що увійшов; uname — ім’я; seg — «Хто ви»: self, master, company або shop (обирають під час реєстрації);
+     buyAs — «Купую як»: me (особисто) або co (від компанії) */
+  const DEF = { cart: [], fav: [], cmp: [], city: 'Харків', lang: 'UA', seen: [], orders: [], cookie: null, user: null, uname: '', seg: null, buyAs: 'me', promo: null, cityOk: false, gift: null };
   let S;
   try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = Object.assign({}, DEF); }
   if (!Array.isArray(S.cart)) S.cart = [];
@@ -294,9 +296,15 @@
   const mcity = () => `<div class="mcity${S.cityOk ? '' : ' is-ask'}"><div class="container mcity__in">${S.cityOk
     ? `<button class="mcity__btn" data-modal="city">${IC.pin}<span>Ваше місто: <b>${esc(S.city)}</b></span>${IC.down}</button><a class="mcity__link" href="delivery.html">Доставка та оплата</a>`
     : `<span class="mcity__q">${IC.pin}<span>Ваше місто — <b>${esc(S.city)}</b>?</span></span><span class="mcity__btns"><button class="btn btn--dark btn--sm" data-cityok>Так</button><button class="btn btn--ghost btn--sm" data-modal="city">Змінити</button></span>`}</div></div>`;
-  const userLink = () => S.user ? `<a class="topbar__strong" href="account.html">Кабінет<span class="topbar__card" title="Знижка за вашою карткою клієнта">−${card().pct}\u00A0%</span></a>` : '<a class="topbar__strong" href="account.html">Увійти</a>';
+  /* Гостю біля «Увійти · Реєстрація» показуємо мітку знижки за реєстрацію (правка ліда 26.11.2026) */
+  const userLink = () => S.user ? `<a class="topbar__strong" href="account.html">Кабінет<span class="topbar__card" title="Знижка за вашою карткою клієнта">−${card().pct} %</span></a>` : `<a class="topbar__strong" href="account.html">Увійти · Реєстрація<span class="topbar__card" title="Знижка на всі покупки одразу після реєстрації">−${card().first} %</span></a>`;
+  const userLinkM = () => S.user ? 'Кабінет, картка ' + card().pct + ' %' : 'Увійти · Реєстрація, −' + card().first + ' %';
+  /* Смуга над шапкою для того, хто не увійшов: знижка за реєстрацію (правка ліда 26.11.2026, приклад — gabbi.ua).
+     Після входу смуги немає. Хрестик ховає її до кінця відвідування (sessionStorage). На сторінці входу й в оформленні її не показуємо. */
+  const regOff = () => { try { return sessionStorage.getItem('imbau_regbar_off') === '1'; } catch (e) { return false; } };
+  const regbar = () => S.user || regOff() || ['account', 'checkout'].includes(document.body.dataset.page) ? '' : `<div class="regbar" data-regbar role="region" aria-label="Знижка за реєстрацію"><div class="container regbar__in"><p class="regbar__t"><b class="reg-pct">−${card().first} %</b><span><b class="regbar__long">на всі покупки одразу після реєстрації.</b><b class="regbar__short">на всі покупки за реєстрацію</b> <span class="regbar__sub">Лише номер телефону, без пароля.</span></span></p><a class="btn btn--dark btn--sm regbar__btn" href="account.html">Зареєструватися</a><button class="regbar__x" data-regclose aria-label="Сховати повідомлення про знижку">${IC.close}</button></div></div>`;
   /* після входу чи виходу в кабінеті оновлюємо посилання в шапці без перезавантаження */
-  IMB.syncUser = () => { qsa('.topbar__strong').forEach(a => { a.outerHTML = userLink(); }); qsa('[data-userlink]').forEach(a => { a.firstChild.textContent = S.user ? 'Кабінет, картка ' + card().pct + ' %' : 'Увійти / кабінет'; }); };
+  IMB.syncUser = () => { qsa('.topbar__strong').forEach(a => { a.outerHTML = userLink(); }); qsa('[data-userlink]').forEach(a => { a.firstChild.textContent = userLinkM(); }); if (S.user) qsa('[data-regbar]').forEach(x => x.remove()); };
   const renderHeader = () => {
     const el = qs('#site-header'); if (!el) return;
     const cur = document.body.dataset.page;
@@ -314,7 +322,7 @@
             <a class="icon-btn" href="compare.html?tab=fav" aria-label="Обране">${IC.heart}<span class="counter counter--auto" data-counter="fav">0</span></a>
             <a class="icon-btn" href="cart.html" aria-label="Кошик">${IC.bag}<span class="counter" data-counter="cart">0</span></a>`;
     const navHtml = NAV.map(([t, pg, prm, ic]) => { const on = pg === cur && (!prm || new URLSearchParams(location.search).get('b') === prm.b); return `<a class="nav__a nav__a--${ic}" href="${url(pg, prm || undefined)}"${on ? ' aria-current="page"' : ''}><span class="nav__ic">${NAV_IC[ic]}</span><span class="nav__t">${t}</span></a>`; }).join('');
-    el.outerHTML = `
+    el.outerHTML = `${regbar()}
     <div class="topbar"><div class="container topbar__in">
       <span class="topbar__addr">${IC.pin}${IMB.STORE.name}, ${IMB.STORE.address}</span>
       <span>${IMB.STORE.hours}</span>
@@ -369,7 +377,7 @@
       <div class="drawer__list">${NAV.map(([t, pg, prm, ic]) => `<a class="nav__a--${ic}" href="${url(pg, prm || undefined)}"><span class="drawer__nav"><span class="nav__ic">${NAV_IC[ic]}</span>${t}</span><span aria-hidden="true">›</span></a>`).join('')}
         <a href="compare.html">Порівняння<span class="counter" style="position:static" data-counter="cmp">0</span></a>
         <a href="compare.html?tab=fav">Обране<span class="counter" style="position:static" data-counter="fav">0</span></a>
-        <a href="account.html" data-userlink>${S.user ? 'Кабінет, картка ' + card().pct + ' %' : 'Увійти / кабінет'}<span aria-hidden="true">›</span></a>
+        <a href="account.html" data-userlink>${userLinkM()}<span aria-hidden="true">›</span></a>
         <a href="tracking.html">Де моє замовлення?<span aria-hidden="true">›</span></a>
         <a href="delivery.html">Доставка та оплата<span aria-hidden="true">›</span></a>
         <a href="pro.html">Оптовикам і майстрам<span aria-hidden="true">›</span></a>
@@ -405,8 +413,8 @@
       <div class="footer__mob"><div class="footer__brand">IMBAU</div><p style="margin:12px 0 20px">Будівельні матеріали. Зручно. Поруч.</p>
         <div class="acc" style="border-color:#3a403a">${Object.entries(FCOL).map(([t, a]) => `<details style="border-color:#3a403a"><summary style="color:#fff">${t}</summary><div class="acc__body">${list(a)}</div></details>`).join('')}</div>
         <div style="margin-top:24px">${contacts}</div></div>
-      <div class="footer__bar"><span>Бренди: <a href="brand.html?b=front">FRONT</a> · <a href="brand.html?b=tigor">TIGOR</a> · <a href="brands.html?b=knauf">Knauf</a> · <a href="brands.html">Усі виробники</a></span><span>Версія сайту: <b>Україна / Харків</b> &nbsp; Мова: <a href="#" data-lang="UA">UA</a> | <a href="#" data-lang="RU">RU</a></span></div>
-      <div class="footer__bar" style="margin-top:20px"><span>IMBAU © 2026</span><span><a href="info.html?p=privacy">Конфіденційність</a> · <a href="info.html?p=offer">Публічна оферта</a> · <a href="sitemap.html">Карта сайту</a></span><span>Оплата: LiqPay, картка, рахунок, єВідновлення</span></div>
+      <!-- Рядок «Бренди · Версія сайту · Мова» прибрано 26.11.2026 за рішенням ліда: місто й мова є в шапці, марки — на головній і в меню -->
+      <div class="footer__bar"><span>IMBAU © 2026</span><span><a href="info.html?p=privacy">Конфіденційність</a> · <a href="info.html?p=offer">Публічна оферта</a> · <a href="sitemap.html">Карта сайту</a></span><span>Оплата: LiqPay, картка, рахунок, єВідновлення</span></div>
     </div></footer><a class="proto-flag" href="sitemap.html" title="Карта прототипу">Прототип · карта сторінок</a>`;
   };
 
@@ -471,6 +479,20 @@
 
   const phoneField = (id = 'ph', label = 'Телефон') => `<div class="field"><label class="field__label" for="${id}">${label}</label><input class="input js-phone" id="${id}" type="tel" inputmode="tel" placeholder="+38 (0__) ___-__-__" required><span class="field__error">Вкажіть номер у форматі +38 (0XX) XXX-XX-XX</span></div>`;
   IMB.phoneField = phoneField;
+  /* ---------- Повернення: причина, спосіб і фото ----------
+     Спільні поля для форми на сторінці «Обмін та повернення» і для повернення в кабінеті (правка ліда 26.11.2026).
+     Нова пошта за наш рахунок і фото — лише коли причина «Брак або пошкодження». */
+  const RET_WHY = [['left', 'Залишок після ремонту'], ['fit', 'Не підійшов'], ['bad', 'Брак або пошкодження'], ['wrong', 'Привезли не те']];
+  IMB.returnFields = (id, step = '') => `<fieldset class="gf"><legend>Причина</legend><div class="rchips">${RET_WHY.map(([k, t], j) => `<label class="rchip"><input type="radio" name="${id}-why" value="${k}"${j ? '' : ' checked'}><span>${t}</span></label>`).join('')}</div></fieldset>
+    <fieldset class="gf"><legend${step ? ' class="gf__step"' : ''}>${step}Як повернути</legend><div class="choices">
+      <label class="choice"><input type="radio" name="${id}-way" value="store" checked><span><span class="choice__title">Принести в магазин</span><br><span class="choice__meta">${IMB.STORE.name}, ${IMB.STORE.address}. ${IMB.STORE.hours}</span></span></label>
+      <label class="choice is-disabled" data-retnp><input type="radio" name="${id}-way" value="np" disabled><span><span class="choice__title">Нова пошта за наш рахунок</span><br><span class="choice__meta" data-retnpnote>Лише якщо товар із браком або пошкоджений</span></span></label></div></fieldset>
+    <div class="field" data-retphoto hidden><label class="field__label" for="${id}-photo">Фото браку</label><input class="input" id="${id}-photo" type="file" accept="image/*" multiple style="padding-top:10px"><span class="field__hint">Упаковка з номером партії й сам дефект. До п’яти фото.</span></div>
+    <p class="small ink-2">Гроші повертаємо тим самим способом, яким ви платили. Строк залежить від способу оплати.</p>`;
+  const syncReturn = f => { const why = (qs('input[name$="-why"]:checked', f) || {}).value, bad = why === 'bad', np = qs('[data-retnp]', f); if (!np) return;
+    const inp = qs('input', np); inp.disabled = !bad; np.classList.toggle('is-disabled', !bad); if (!bad && inp.checked) qs('input[name$="-way"][value="store"]', f).checked = true;
+    qs('[data-retnpnote]', f).textContent = bad ? 'Надішлемо номер накладної, доставку оплатимо самі' : 'Лише якщо товар із браком або пошкоджений'; qs('[data-retphoto]', f).hidden = !bad; };
+  document.addEventListener('change', e => { const f = e.target.closest && e.target.closest('[data-retform]'); if (f) syncReturn(f); });
   const validPhone = v => v.replace(/\D/g, '').length === 12;
   const checkPhone = inp => { const ok = validPhone(inp.value); inp.closest('.field').classList.toggle('is-invalid', !ok); return ok; };
   IMB.checkPhone = checkPhone;
@@ -649,6 +671,7 @@
     if (d.cardpack) { const card = t.closest('.pcard'), p = P(card.dataset.id); p.sel = +d.cardpack; card.outerHTML = productCard(p, { list: card.dataset.list }); updateCounters(); return; }
     if (d.notify) { openModal(`<h2 class="modal__title" id="modal-t">Повідомити про надходження</h2><p class="ink-2" style="margin-bottom:16px">${esc(P(d.notify).name)}</p><form class="stack" data-form="notify">${phoneField('nt-ph', 'Телефон для Viber / SMS')}<button class="btn btn--primary btn--block">Повідомити мене</button></form>`); return; }
     if (d.modal) { e.preventDefault(); MODALS[d.modal] && MODALS[d.modal](); return; }
+    if (d.regclose !== undefined) { try { sessionStorage.setItem('imbau_regbar_off', '1'); } catch (er) {} qsa('[data-regbar]').forEach(x => x.remove()); return; }
     if (d.cityok !== undefined) { S.cityOk = true; save(); qsa('.cityask').forEach(x => x.remove()); const mc = qs('.mcity'); if (mc) mc.outerHTML = mcity(); return; }
     if (d.pickcity !== undefined) { if (IMB._cityPick) IMB._cityPick(d.pickcity); return; }
     if (d.setcity) { S.city = d.setcity; S.cityOk = true; save(); closeModal(); toast('Місто: ' + esc(d.setcity)); setTimeout(() => location.reload(), 400); return; }

@@ -9,8 +9,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><!-- піктограма сайту: знак із шапки; замінити на офіційний файл логотипа -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Onest:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/tokens.css?v=38">
-<link rel="stylesheet" href="assets/css/styles.css?v=38">
+<link rel="stylesheet" href="assets/css/tokens.css?v=39">
+<link rel="stylesheet" href="assets/css/styles.css?v=39">
 </head>
 <body data-page="pro">
 <div id="site-header"></div>
@@ -21,7 +21,7 @@
   <div class="pro-head">
     <div class="pro-head__text">
       <h1>Оптовикам і майстрам</h1>
-      <p class="lead">Для бригад, майстрів, будівельних компаній і магазинів. Порахуємо ціну під ваш обсяг, зберемо замовлення за списком і привеземо на об’єкт.</p>
+      <p class="lead">Для майстрів, юридичних осіб і магазинів. Порахуємо ціну під ваш обсяг, зберемо замовлення за списком і привеземо на об’єкт.</p>
       <div class="row row--wrap"><a class="btn btn--primary btn--lg" href="#pro-form">Залишити заявку</a><a class="btn btn--white btn--lg" href="podbor.html">Надіслати кошторис</a></div>
     </div>
     <div class="pro-head__shots" aria-hidden="true">
@@ -54,16 +54,19 @@
     </div>
     <form class="card form-card" data-form="pro">
       <h2>Заявка на співпрацю</h2>
+      <!-- «Хто ви»: рівно чотири варіанти, ті самі, що під час реєстрації і в профілі кабінету (правка ліда 26.11.2026).
+           «Бригаду» прибрано, «Компанія» тепер «Юр. особа». Підказка під вибором міняється разом із варіантом. -->
       <fieldset class="gf"><legend>Хто ви</legend><div class="rchips">
+        <label class="rchip"><input type="radio" name="pwho" value="Для себе"><span>Для себе</span></label>
         <label class="rchip"><input type="radio" name="pwho" value="Майстер" checked><span>Майстер</span></label>
-        <label class="rchip"><input type="radio" name="pwho" value="Бригада"><span>Бригада</span></label>
-        <label class="rchip"><input type="radio" name="pwho" value="Компанія"><span>Компанія</span></label>
-        <label class="rchip"><input type="radio" name="pwho" value="Магазин"><span>Магазин</span></label></div></fieldset>
+        <label class="rchip"><input type="radio" name="pwho" value="Юр. особа"><span>Юр. особа</span></label>
+        <label class="rchip"><input type="radio" name="pwho" value="Магазин"><span>Магазин</span></label></div>
+        <p class="field__hint who-hint" data-slot="pro-who" aria-live="polite"></p></fieldset>
       <div class="step__grid">
         <div class="field"><label class="field__label" for="pr-n">Ім’я</label><input class="input" id="pr-n" autocomplete="given-name" required></div>
         <div class="field"><label class="field__label" for="pr-ph">Телефон</label><input class="input js-phone" id="pr-ph" type="tel" inputmode="tel" placeholder="+38 (0__) ___-__-__" required><span class="field__error">Вкажіть номер у форматі +38 (0XX) XXX-XX-XX</span></div>
         <div class="field" data-proco hidden><label class="field__label" for="pr-c">Назва компанії</label><input class="input" id="pr-c" autocomplete="organization"></div>
-        <div class="field" data-proco hidden><label class="field__label" for="pr-e">Код ЄДРПОУ</label><input class="input" id="pr-e" inputmode="numeric"><span class="field__hint">Єдиний державний реєстр підприємств та організацій України</span></div>
+        <div class="field" data-proco hidden><label class="field__label" for="pr-e" data-slot="pro-code">Код ЄДРПОУ</label><input class="input" id="pr-e" inputmode="numeric"><span class="field__hint" data-slot="pro-codehint">Єдиний державний реєстр підприємств та організацій України</span></div>
       </div>
       <fieldset class="gf"><legend>Що купуєте найчастіше</legend><div class="check-row">
         <label class="check"><input type="checkbox"> Сухі суміші</label><label class="check"><input type="checkbox"> Фарби й ґрунтовки</label><label class="check"><input type="checkbox"> Гіпсокартон і профіль</label><label class="check"><input type="checkbox"> Утеплення</label><label class="check"><input type="checkbox"> Кріплення</label><label class="check"><input type="checkbox"> Інструмент</label></div></fieldset>
@@ -78,8 +81,8 @@
 </div>
 </main>
 <div id="site-footer"></div>
-<script src="assets/js/data.js?v=38"></script>
-<script src="assets/js/app.js?v=38"></script>
-<script src="assets/js/pages.js?v=38"></script>
+<script src="assets/js/data.js?v=39"></script>
+<script src="assets/js/app.js?v=39"></script>
+<script src="assets/js/pages.js?v=39"></script>
 </body>
 </html>

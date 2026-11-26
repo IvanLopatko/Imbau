@@ -137,7 +137,7 @@
   QA.assets = async function (progress) {
     const backup = localStorage.getItem('imbau_proto_v1');
     const FULL = { cart: [{ id: 'acr', pack: 2, qty: 1 }, { id: 'tm12', pack: 0, qty: 2 }, { id: 'fac', pack: 0, qty: 1 }], cmp: ['acr', 'mat', 'fac'], fav: ['sat', 'tm12'], orders: [{ id: 'IMB-1', date: '01.11.2026', items: [{ id: 'acr', pack: 2, qty: 1 }], total: 628, method: 'pickup', pay: 'store', status: 2, tracked: true }] };
-    const USER = Object.assign({ user: '+38 (067) 123-45-67' }, FULL);
+    const USER = Object.assign({ user: '+38 (067) 123-45-67', uname: 'Олександр', seg: 'company', buyAs: 'me' }, FULL);
     const found = new Map(), notes = new Map(), lowres = new Map(), holders = new Map(); let checks = 0, imgs = 0, svgs = 0, bgs = 0;
     const put = (map, type, what, where) => { const k = type + '|' + what; if (!map.has(k)) map.set(k, { type, what, where: [] }); const a = map.get(k).where; if (!a.includes(where)) a.push(where); };
     const take = (r, where) => { checks++; imgs += r.imgs; svgs += r.svgs; bgs += r.bgs; r.out.forEach(([t, x]) => put(found, t, x, where)); r.note.forEach(([t, x]) => put(notes, t, x, where));
@@ -156,7 +156,7 @@
     ['tracking.html?o=IMB-100001', 'tinting.html?p=acr', 'sitemap.html', 'ui-kit.html', 'success.html?fail=1', 'search.html?q=tigor', 'compare.html', 'compare.html?tab=fav'].forEach(u => set.add(u));
     const pages = [...set].map(u => u.replace(/=([^&]+)/g, (m, v) => '=' + enc(decodeURIComponent(v))));
     f0.remove();
-    const LOGGED = ['index.html', 'product.html?id=acr', 'product.html?id=fac', 'cart.html', 'checkout.html', 'account.html', 'account.html?tab=card', 'info.html?p=discounts', 'promo.html', 'category.html?sub=' + enc('Фарби інтер’єрні')];
+    const LOGGED = ['index.html', 'product.html?id=acr', 'product.html?id=fac', 'cart.html', 'checkout.html', 'account.html', 'account.html?tab=card', 'account.html?tab=orders', 'account.html?tab=order&o=IMB-104512', 'account.html?tab=requests', 'account.html?tab=returns', 'account.html?tab=lists', 'account.html?tab=tints', 'account.html?tab=addr', 'account.html?tab=reviews', 'account.html?tab=team', 'account.html?tab=company', 'account.html?tab=profile', 'info.html?p=discounts', 'promo.html', 'category.html?sub=' + enc('Фарби інтер’єрні')];
     const total = pages.length * 2 + LOGGED.length * 2 + OPEN.length; let n = 0;
     const tick = () => { n++; if (progress) progress(n, total); };
 

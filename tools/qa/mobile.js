@@ -19,6 +19,19 @@
     'promo.html', 'brand.html?b=front', 'brand.html?b=tigor', 'brands.html', 'tinting.html', 'podbor.html', 'kit.html', 'kit.html?t=' + enc('Для плитки'),
     'evidnovlennya.html', 'delivery.html', 'stores.html', 'blog.html', 'blog.html?a=1', 'info.html?p=return', 'info.html?p=faq', 'certificate.html', 'pro.html', 'suppliers.html', '404.html'];
 
+  /* Кабінет клієнта (раунд 26.11.2026): кожен розділ відкриваємо вже після входу, із потрібним сегментом.
+     [адреса, сегмент]: self — для себе, master — майстер, company — юр. особа, shop — магазин. */
+  const CAB = [['account.html', 'self'], ['account.html', 'master'], ['account.html', 'company'], ['account.html', 'shop'], ['account.html?tab=orders', 'company'],
+    ['account.html?tab=order&o=IMB-104512', 'self'], ['account.html?tab=order&o=IMB-104233', 'company'], ['account.html?tab=order&o=' + enc('К-88412'), 'self'], ['account.html?tab=requests', 'master'],
+    ['account.html?tab=returns', 'self'], ['account.html?tab=card', 'self'], ['account.html?tab=lists', 'self'], ['account.html?tab=lists&list=wait', 'self'], ['account.html?tab=tints', 'self'],
+    ['account.html?tab=addr', 'self'], ['account.html?tab=reviews', 'self'], ['account.html?tab=team', 'company'], ['account.html?tab=company', 'company'], ['account.html?tab=company', 'self'],
+    ['account.html?tab=profile', 'master'], ['account.html?tab=orders&state=empty', 'self'], ['account.html?tab=lists&state=loading', 'self'], ['account.html?tab=card&state=error', 'self'], ['account.html?step=who', 'self']];
+  const GUEST = { cart: [{ id: 'acr', pack: 2, qty: 1 }, { id: 'tm12', pack: 0, qty: 2 }], cmp: ['acr', 'mat'], fav: ['sat'], orders: [{ id: 'IMB-1', date: '01.11.2026', items: [{ id: 'acr', pack: 2, qty: 1 }], total: 628, method: 'pickup', pay: 'store', status: 2, tracked: true }] };
+  const USER = seg => Object.assign({}, GUEST, { user: '+38 (067) 123-45-67', uname: 'Олександр', seg, buyAs: 'me' });
+  const ALL = PAGES.concat(CAB);
+  const SEGN = { self: 'для себе', master: 'майстер', company: 'юр. особа', shop: 'магазин' };
+  /* перед кожною сторінкою ставимо стан: гість для звичайних сторінок, покупець із сегментом — для кабінету */
+  const openPage = async (f, it) => { const cab = Array.isArray(it), u = cab ? it[0] : it; reset(cab ? USER(it[1]) : GUEST); await go(f, u); return decodeURIComponent(u) + (cab ? ' · кабінет, ' + SEGN[it[1]] : ''); };
   const frame = (w, h) => { const f = document.createElement('iframe'); f.style.cssText = `position:fixed;left:-4000px;top:0;border:0;width:${w}px;height:${h}px`; document.body.appendChild(f); return f; };
   /* Animations and smooth scrolling are switched off inside the test frame: measurements must not depend
      on whether the browser tab is in the foreground (a background tab pauses animations). */
@@ -93,13 +106,14 @@
     return { top: Math.round(top), bottom: Math.round(vh - bot), free: Math.round((bot - top) / vh * 100), parts };
   }
   async function pages(progress) {
-    const rows = []; reset({ cart: [{ id: 'acr', pack: 2, qty: 1 }, { id: 'tm12', pack: 0, qty: 2 }], cmp: ['acr', 'mat'], fav: ['sat'], orders: [{ id: 'IMB-1', date: '01.11.2026', items: [{ id: 'acr', pack: 2, qty: 1 }], total: 628, method: 'pickup', pay: 'store', status: 2, tracked: true }] });
+    const rows = [];
     for (const [vw, vh, nm] of SIZES) { const f = frame(vw, vh);
-      for (const u of PAGES) { await go(f, u); const d = f.contentDocument, w = f.contentWindow, r = audit(f, vw, vh); r.page = decodeURIComponent(u); r.w = vw; r.dev = nm;
+      for (const u of ALL) { const title = await openPage(f, u); const d = f.contentDocument, w = f.contentWindow, r = audit(f, vw, vh); r.page = title; r.w = vw; r.dev = nm;
         r.cover0 = cover(f, vw, vh); r.screens = Math.round(d.documentElement.scrollHeight / vh * 10) / 10;
         const h1 = [...d.querySelectorAll('h1')].find(e => e.getBoundingClientRect().height > 0); r.h1 = h1 ? Math.round(h1.getBoundingClientRect().top) : null;
-        w.scrollTo(0, 700); await sleep(220); r.cover1 = cover(f, vw, vh); rows.push(r); if (progress) progress(rows.length, SIZES.length * PAGES.length); }
+        w.scrollTo(0, 700); await sleep(220); r.cover1 = cover(f, vw, vh); rows.push(r); if (progress) progress(rows.length, SIZES.length * ALL.length); }
       f.remove(); }
+    reset(GUEST);
     return rows;
   }
 
@@ -164,7 +178,7 @@
       return [ok && !!m && /оформлено/.test(m.textContent), `сертифікат ${Math.round(rect(g).width)}×${Math.round(rect(g).height)} px; ${m ? '«' + m.querySelector('.modal__title').textContent + '»' : 'вікна підтвердження немає'}`]; });
     await T('Оптовикам і майстрам: перемикач міняє форму, заявка відправляється', async () => { await open('pro.html'); d.querySelector('[data-proa="company"]').click(); await sleep(80); const who = d.querySelector('input[name="pwho"]:checked').value, co = [...d.querySelectorAll('[data-proco]')].every(x => !x.hidden), cutTab = [...d.querySelectorAll('[data-slot="pro-tabs"] .tab')].some(t => t.scrollWidth > t.clientWidth + 1);
       setv('#pr-n', 'Ігор'); setv('#pr-ph', '0671234567'); d.querySelector('[data-form="pro"]').requestSubmit(); await sleep(300); const m = d.querySelector('#modal');
-      return [who === 'Компанія' && co && !cutTab && !!m, `тип у формі: ${who}; поля компанії ${co ? 'з’явились' : 'сховані'}; назви вкладок ${cutTab ? 'обрізані' : 'вміщаються'}; ${m ? '«' + m.querySelector('.modal__title').textContent + '»' : 'вікна підтвердження немає'}`]; });
+      return [who === 'Юр. особа' && co && !cutTab && !!m, `тип у формі: ${who}; поля компанії ${co ? 'з’явились' : 'сховані'}; назви вкладок ${cutTab ? 'обрізані' : 'вміщаються'}; ${m ? '«' + m.querySelector('.modal__title').textContent + '»' : 'вікна підтвердження немає'}`]; });
     await T('Постачальникам: порожня форма не відправляється', async () => { await open('suppliers.html'); d.querySelector('[data-form="supplier"]').requestSubmit(); await sleep(200); const m = d.querySelector('#modal'); return [!m, m ? 'порожня форма відправилась' : 'браузер зупиняє на першому порожньому полі']; });
     await T('Кошик: код сертифіката зменшує суму і в підсумку, і на панелі внизу', async () => { reset({ cart: [{ id: 'acr', pack: 2, qty: 2 }] }); await open('cart.html'); const g = d.querySelector('[data-promo]'); g.querySelector('input').value = 'GIFT-1000'; g.requestSubmit(); await sleep(200);
       const tot = d.querySelector('.summary__total b').textContent.trim(), bar = ((d.querySelector('.sticky-buy__price') || {}).textContent || '').trim(); return [tot === '256 грн' && bar === tot, `разом ${tot}; на панелі внизу ${bar || 'суми немає'}`]; });
@@ -217,11 +231,11 @@
   }
 
   /* спільні функції для desktop.js */
-  QA._m = { audit, cover, frame, go, nav, reset, state, hit, PAGES, PAINT, sleep };
+  QA._m = { audit, cover, frame, go, nav, reset, state, hit, PAGES, PAINT, sleep, CAB, ALL, GUEST, USER, openPage };
 
   QA.mobile = async function (progress) {
     const backup = localStorage.getItem(KEY); let res;
-    try { const rows = await pages(progress); const mod = await modals(); const fl = await flows(); const land = await landscape(); res = { rows, modals: mod, flows: fl, land, sizes: SIZES.map(s => s[0]), pages: PAGES.length }; }
+    try { const rows = await pages(progress); const mod = await modals(); const fl = await flows(); const land = await landscape(); res = { rows, modals: mod, flows: fl, land, sizes: SIZES.map(s => s[0]), pages: ALL.length }; }
     finally { if (backup === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, backup); }
     return res;
   };

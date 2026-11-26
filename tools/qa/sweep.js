@@ -11,6 +11,11 @@
   const PAGES = ['index.html', 'catalog.html', 'section.html?s=lfm', 'section.html?s=sukhi-sumishi', 'category.html?sub=' + enc('Фарби інтер’єрні'), 'category.html?sub=' + enc('Шпаклівки'), 'category.html?sub=' + enc('Емалі'),
     'product.html?id=acr', 'product.html?id=tm12', 'product.html?id=stz', 'product.html?id=gre', 'product.html?id=gkl', 'search.html?q=' + enc('фарба'), 'search.html?q=' + enc('ййй'), 'cart.html', 'checkout.html', 'success.html', 'tracking.html', 'account.html', 'compare.html', 'compare.html?tab=fav',
     'promo.html', 'brand.html?b=front', 'brand.html?b=tigor', 'brands.html', 'tinting.html', 'podbor.html', 'kit.html', 'kit.html?t=' + enc('Для плитки'), 'evidnovlennya.html', 'delivery.html', 'stores.html', 'blog.html', 'blog.html?a=1', 'info.html?p=return', 'info.html?p=faq', 'certificate.html', 'pro.html', 'suppliers.html', 'product.html?id=tc16', 'product.html?id=nail', 'product.html?id=old', '404.html'];
+  /* Кабінет клієнта (раунд 26.11.2026): розділи відкриваємо після входу, [адреса, сегмент] */
+  const CAB = [['account.html', 'self'], ['account.html', 'master'], ['account.html', 'company'], ['account.html?tab=orders', 'shop'], ['account.html?tab=order&o=IMB-104512', 'self'], ['account.html?tab=order&o=IMB-104233', 'self'],
+    ['account.html?tab=requests', 'master'], ['account.html?tab=returns', 'self'], ['account.html?tab=card', 'self'], ['account.html?tab=lists', 'self'], ['account.html?tab=tints', 'self'], ['account.html?tab=addr', 'self'],
+    ['account.html?tab=reviews', 'self'], ['account.html?tab=team', 'company'], ['account.html?tab=company', 'company'], ['account.html?tab=profile', 'self'], ['account.html?tab=orders&state=empty', 'self'], ['account.html?tab=orders&state=loading', 'self'], ['account.html?tab=orders&state=error', 'self'], ['account.html?step=who', 'self']];
+  const GUEST = { cart: [{ id: 'acr', pack: 2, qty: 1 }, { id: 'tm12', pack: 0, qty: 2 }], cmp: ['acr', 'mat'], fav: ['sat'], orders: [{ id: 'IMB-1', date: '01.11.2026', items: [{ id: 'acr', pack: 2, qty: 1 }], total: 628, method: 'pickup', pay: 'store', status: 2, tracked: true }] };
   const WIDTHS = [1440, 820, 390];
   const frame = (w, h) => { const f = document.createElement('iframe'); f.style.cssText = `position:fixed;left:-4000px;top:0;border:0;width:${w}px;height:${h || 900}px`; document.body.appendChild(f); return f; };
   const go = (f, u) => new Promise(r => { f.onload = () => setTimeout(r, 160); f.src = BASE + u; });
@@ -20,11 +25,12 @@
   const name = el => (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').trim() || (el.querySelector('img[alt]:not([alt=""])') ? 'img' : '');
 
   async function pages() {
-    const rows = [], links = new Map(); reset({ cart: [{ id: 'acr', pack: 2, qty: 1 }, { id: 'tm12', pack: 0, qty: 2 }], cmp: ['acr', 'mat'], fav: ['sat'], orders: [{ id: 'IMB-1', date: '01.11.2026', items: [{ id: 'acr', pack: 2, qty: 1 }], total: 628, method: 'pickup', pay: 'store', status: 2, tracked: true }] });
+    const rows = [], links = new Map();
     for (const wd of WIDTHS) {
       const f = frame(wd);
-      for (const u of PAGES) {
-        await go(f, u); const d = f.contentDocument, w = f.contentWindow, r = { page: decodeURIComponent(u), w: wd, issues: [] };
+      for (const it of PAGES.concat(CAB)) { const cab = Array.isArray(it), u = cab ? it[0] : it;
+        reset(cab ? Object.assign({}, GUEST, { user: '+38 (067) 123-45-67', uname: 'Олександр', seg: it[1], buyAs: 'me' }) : GUEST);
+        await go(f, u); const d = f.contentDocument, w = f.contentWindow, r = { page: decodeURIComponent(u) + (cab ? ' · кабінет, ' + it[1] : ''), w: wd, issues: [] };
         const over = d.documentElement.scrollWidth - wd; if (over > 1) r.issues.push(`сторінка ширша за екран на ${over} px`);
         const h1 = [...d.querySelectorAll('h1')].filter(e => vis(w, e)); if (h1.length !== 1) r.issues.push(`заголовків h1: ${h1.length}`);
         let prev = 0; [...d.querySelectorAll('main h1, main h2, main h3, main h4')].filter(e => vis(w, e)).some(h => { const l = +h.tagName[1]; if (prev && l > prev + 1) { r.issues.push(`заголовок перескакує рівень: h${prev} → h${l} «${h.textContent.trim().slice(0, 30)}»`); return true; } prev = l; return false; });
